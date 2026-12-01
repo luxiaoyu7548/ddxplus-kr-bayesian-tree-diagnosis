@@ -21,11 +21,10 @@ DOCS_DIR = ROOT_DIR / "docs"
 MD_PATH = DOCS_DIR / "实验报告_基于贝叶斯网络与决策树的疾病诊断系统.md"
 DOCX_PATH = DOCS_DIR / "实验报告_基于贝叶斯网络与决策树的疾病诊断系统.docx"
 
-NAVY = RGBColor(0x1B, 0x36, 0x5D)
-BLUE = RGBColor(0x24, 0x52, 0x8F)
-TEXT_DARK = RGBColor(0x1F, 0x29, 0x37)
-MUTED = RGBColor(0x5B, 0x67, 0x7A)
-CODE_COLOR = RGBColor(0x1E, 0x29, 0x3B)
+BLACK = RGBColor(0x00, 0x00, 0x00)
+TEXT_DARK = RGBColor(0x11, 0x11, 0x11)
+MUTED = RGBColor(0x55, 0x55, 0x55)
+CODE_COLOR = RGBColor(0x1A, 0x1A, 0x1A)
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -288,11 +287,7 @@ def add_formatted_runs(
         tok = m.group(0)
         if tok.startswith("`") and tok.endswith("`"):
             r = p.add_run(tok[1:-1])
-            code_color = base_color if base_color == RGBColor(0xFF, 0xFF, 0xFF) else NAVY
-            set_run_font(r, font_name="Consolas", ascii_font="Consolas", size=base_size - 0.5, bold=base_bold, color=code_color)
-            if base_color != RGBColor(0xFF, 0xFF, 0xFF):
-                shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="EEF2F8"/>')
-                r._r.get_or_add_rPr().append(shd)
+            set_run_font(r, font_name="Consolas", ascii_font="Consolas", size=base_size - 0.5, bold=base_bold, color=base_color)
         elif tok.startswith("$") and tok.endswith("$"):
             expr = tok[1:-1].strip()
             if expr == r"\rightarrow":
@@ -349,12 +344,12 @@ def set_cell_margins(cell, top=90, bottom=90, left=130, right=130):
     tcPr.append(tcMar)
 
 
-def set_table_borders(table, border_color="CBD5E1"):
+def set_table_borders(table, border_color="DDDDDD"):
     tblPr = table._tbl.tblPr
     borders = parse_xml(
         f'<w:tblBorders {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="8" w:space="0" w:color="1B365D"/>'
-        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="1B365D"/>'
+        f'<w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
+        f'<w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/>'
         f'<w:insideH w:val="single" w:sz="4" w:space="0" w:color="{border_color}"/>'
         f'<w:left w:val="none"/><w:right w:val="none"/><w:insideV w:val="none"/>'
         f'</w:tblBorders>'
@@ -407,7 +402,7 @@ def add_cover_page(doc: Document):
     hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     rh = hdr.add_run("人工智能导论（第 4 章：知识表达与推理）实验报告  |  基于贝叶斯网络与 ID3 决策树的疾病诊断系统")
     set_run_font(rh, size=8.5, color=MUTED)
-    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/></w:pBdr>')
+    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="4" w:color="CCCCCC"/></w:pBdr>')
     hdr._p.get_or_add_pPr().append(pBdr)
 
     ftr = section.footer.paragraphs[0]
@@ -421,7 +416,7 @@ def add_cover_page(doc: Document):
     p_top.paragraph_format.space_after = Pt(12)
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_tag = p_top.add_run("人工智能导论课程实验报告  ·  第 4 章：知识表达与推理")
-    set_run_font(r_tag, size=12, bold=True, color=BLUE)
+    set_run_font(r_tag, size=12, bold=True, color=MUTED)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -429,7 +424,7 @@ def add_cover_page(doc: Document):
     p_title.paragraph_format.space_after = Pt(14)
     p_title.paragraph_format.line_spacing = 1.25
     r_title = p_title.add_run("基于贝叶斯网络与 ID3 决策树的\n疾病辅助诊断知识表达系统")
-    set_run_font(r_title, size=24, bold=True, color=NAVY)
+    set_run_font(r_title, size=24, bold=True, color=BLACK)
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -453,14 +448,14 @@ def add_cover_page(doc: Document):
         c0, c1 = row.cells[0], row.cells[1]
         c0.width = Inches(1.85)
         c1.width = Inches(4.61)
-        set_cell_shading(c0, "EEF2FA")
-        set_cell_shading(c1, "FFFFFF" if idx % 2 == 0 else "F8FAFC")
+        set_cell_shading(c0, "F5F5F5")
+        set_cell_shading(c1, "FFFFFF")
         set_cell_margins(c0, 110, 110, 140, 140)
         set_cell_margins(c1, 110, 110, 140, 140)
         p0 = c0.paragraphs[0]
         p0.paragraph_format.space_after = Pt(0)
         r0 = p0.add_run(k)
-        set_run_font(r0, size=10, bold=True, color=NAVY)
+        set_run_font(r0, size=10, bold=True, color=BLACK)
         p1 = c1.paragraphs[0]
         p1.paragraph_format.space_after = Pt(0)
         p1.paragraph_format.line_spacing = 1.25
@@ -474,14 +469,14 @@ def add_cover_page(doc: Document):
     p_warn.paragraph_format.right_indent = Inches(0.2)
     pBdr = parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
-        f'<w:left w:val="single" w:sz="18" w:space="10" w:color="D97706"/>'
+        f'<w:left w:val="single" w:sz="12" w:space="10" w:color="666666"/>'
         f'</w:pBdr>'
     )
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="FFFBEB"/>')
+    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F7F7F7"/>')
     p_warn._p.get_or_add_pPr().append(pBdr)
     p_warn._p.get_or_add_pPr().append(shd)
     r_w = p_warn.add_run("教学免责声明：本实验报告与随附代码库中的所有统计模型、概率计算结果与病例推导分析仅用于人工智能知识表达与概率推理算法教学研究，不构成任何医学诊断建议或临床决策依据。")
-    set_run_font(r_w, size=9.5, bold=False, color=RGBColor(0x92, 0x40, 0x0E))
+    set_run_font(r_w, size=9.5, bold=False, color=TEXT_DARK)
 
     doc.add_page_break()
 
@@ -492,14 +487,13 @@ def add_heading(doc: Document, level: int, text: str):
     p = doc.add_paragraph(style=style_name)
     p.paragraph_format.keep_with_next = True
     sizes = {1: 18, 2: 14.5, 3: 12, 4: 11}
-    colors = {1: NAVY, 2: NAVY, 3: BLUE, 4: TEXT_DARK}
     p.paragraph_format.space_before = Pt(16 if level <= 2 else 11)
     p.paragraph_format.space_after = Pt(6 if level <= 2 else 4)
     p.text = ""
     r = p.add_run(text)
-    set_run_font(r, size=sizes.get(level, 11), bold=True, color=colors.get(level, TEXT_DARK))
+    set_run_font(r, size=sizes.get(level, 11), bold=True, color=BLACK)
     if level == 2:
-        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="6" w:space="3" w:color="CBD5E1"/></w:pBdr>')
+        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="3" w:color="CCCCCC"/></w:pBdr>')
         p._p.get_or_add_pPr().append(pBdr)
     return p
 
@@ -512,10 +506,8 @@ def add_blockquote(doc: Document, lines: list[str], omml_inline=None):
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.35
-    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="16" w:space="8" w:color="24528F"/></w:pBdr>')
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F1F5F9"/>')
+    pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="12" w:space="8" w:color="888888"/></w:pBdr>')
     p._p.get_or_add_pPr().append(pBdr)
-    p._p.get_or_add_pPr().append(shd)
     add_formatted_runs(p, content, base_size=9.8, base_color=TEXT_DARK, omml_inline=omml_inline)
 
 
@@ -529,13 +521,13 @@ def add_code_block(doc: Document, lines: list[str]):
     p.paragraph_format.keep_together = True
     pBdr = parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
-        f'<w:top w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
-        f'<w:bottom w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
-        f'<w:left w:val="single" w:sz="12" w:space="8" w:color="64748B"/>'
-        f'<w:right w:val="single" w:sz="4" w:space="4" w:color="CBD5E1"/>'
+        f'<w:top w:val="single" w:sz="4" w:space="4" w:color="D4D4D4"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="4" w:color="D4D4D4"/>'
+        f'<w:left w:val="single" w:sz="8" w:space="8" w:color="888888"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="4" w:color="D4D4D4"/>'
         f'</w:pBdr>'
     )
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>')
+    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F7F7F7"/>')
     p._p.get_or_add_pPr().append(pBdr)
     p._p.get_or_add_pPr().append(shd)
     r = p.add_run("\n".join(lines))
@@ -550,15 +542,13 @@ def add_math_block(doc: Document, lines: list[str], omml_block=None, left_indent
     p.paragraph_format.space_after = Pt(6)
     if left_indent_in > 0:
         p.paragraph_format.left_indent = Inches(left_indent_in)
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="F8FAFC"/>')
-    p._p.get_or_add_pPr().append(shd)
     if omml_block and expr in omml_block:
         elem = copy.deepcopy(omml_block[expr])
-        _style_omml_element(elem, 10.5, NAVY, bold=False)
+        _style_omml_element(elem, 10.5, BLACK, bold=False)
         p._p.append(elem)
     else:
         r = p.add_run(latex_to_unicode(expr))
-        set_run_font(r, font_name="Cambria Math", ascii_font="Cambria Math", size=10.5, italic=True, color=NAVY)
+        set_run_font(r, font_name="Cambria Math", ascii_font="Cambria Math", size=10.5, italic=True, color=BLACK)
 
 
 def _display_width(text: str) -> int:
@@ -610,29 +600,32 @@ def add_markdown_table(doc: Document, lines: list[str], omml_inline=None):
     trPr.append(OxmlElement("w:tblHeader"))
     trPr.append(OxmlElement("w:cantSplit"))
 
-    white = RGBColor(0xFF, 0xFF, 0xFF)
     for j, htext in enumerate(headers):
         cell = hdr_row.cells[j]
         cell.width = Inches(widths_in[j])
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-        set_cell_shading(cell, "1B365D")
+        set_cell_shading(cell, "F2F2F2")
         set_cell_margins(cell, 90, 90, 100, 100)
+        tcBorders = parse_xml(
+            f'<w:tcBorders {nsdecls("w")}>'
+            f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>'
+            f'</w:tcBorders>'
+        )
+        cell._tc.get_or_add_tcPr().append(tcBorders)
         p = cell.paragraphs[0]
         p.paragraph_format.space_after = Pt(0)
         if j < len(aligns) and aligns[j].startswith(":") and aligns[j].endswith(":"):
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        add_formatted_runs(p, htext, base_size=9.3, base_color=white, base_bold=True, omml_inline=omml_inline)
+        add_formatted_runs(p, htext, base_size=9.3, base_color=BLACK, base_bold=True, omml_inline=omml_inline)
 
     for i, row_vals in enumerate(rows):
         row = tbl.rows[i + 1]
         row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
-        bg = "FFFFFF" if i % 2 == 0 else "F4F7FC"
         for j in range(ncols):
             val = row_vals[j] if j < len(row_vals) else ""
             cell = row.cells[j]
             cell.width = Inches(widths_in[j])
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-            set_cell_shading(cell, bg)
             set_cell_margins(cell, 80, 80, 100, 100)
             p = cell.paragraphs[0]
             p.paragraph_format.space_after = Pt(0)
@@ -795,7 +788,7 @@ def convert_markdown_to_docx():
             p.paragraph_format.line_spacing = 1.32
             bullet_char = "•  " if level_indent == 0 else "◦  "
             rb = p.add_run(bullet_char)
-            set_run_font(rb, size=10, bold=True, color=BLUE)
+            set_run_font(rb, size=10, bold=True, color=TEXT_DARK)
             add_formatted_runs(p, content, base_size=10 if in_toc else 10.2, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue
@@ -819,7 +812,7 @@ def convert_markdown_to_docx():
             p.paragraph_format.space_after = Pt(4)
             p.paragraph_format.line_spacing = 1.38
             rn = p.add_run(num_label + " ")
-            set_run_font(rn, size=10.2, bold=True, color=NAVY)
+            set_run_font(rn, size=10.2, bold=True, color=TEXT_DARK)
             add_formatted_runs(p, " ".join(parts), base_size=10.2, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue

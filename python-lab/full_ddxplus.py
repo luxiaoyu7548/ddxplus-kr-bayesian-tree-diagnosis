@@ -274,7 +274,7 @@ def run_progressive_deduction(network, binary_features, case_info, steps):
 
 
 def evaluate_full_models(network, binary_features, labels, trees, test_csv=RAW_DIR / "test.csv", test_per_disease=100):
-    """在 49 种疾病的均衡分层测试集（49×100=4,900 例）上评估贝叶斯网络与多种深度 ID3 决策树。"""
+    """在 49 种疾病的均衡分层测试集（每病至多 100 例，实际 4,836 例）上评估贝叶斯网络与多种深度 ID3 决策树。"""
     test_rows = sample_stratified_rows(test_csv, binary_features, labels, per_disease=test_per_disease)
     scorer = prepare_fast_scorer(network, binary_features)
 
@@ -499,7 +499,7 @@ def run_full_experiment():
     x_case7["sex"] = case7["sex"]
     case7_tree_preds = {name: predict(model, x_case7) for name, model in trees.items()}
 
-    print("4/5 在 4,900 例均衡分层测试集（49 种疾病 × 100 例）上评估所有模型...", flush=True)
+    print("4/5 在均衡分层测试集（49 种疾病 × 至多 100 例，共 4,836 例）上评估所有模型...", flush=True)
     eval_res = evaluate_full_models(net_full, binary_features, labels, trees, RAW_DIR / "test.csv", test_per_disease=100)
 
     payload = {

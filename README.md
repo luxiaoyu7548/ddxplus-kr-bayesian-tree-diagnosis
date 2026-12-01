@@ -29,7 +29,7 @@
 │   ├── run.py                      # 课程标准 CLI 实验入口与 HTML 报告生成
 │   ├── full_ddxplus.py             # 完整 49 疾病数据集知识推导与评估扩展模块
 │   ├── make_figures.py             # 实验可视化图表与 Playground 截图生成脚本
-│   └── test_lab.py                 # 13 项自动化单元测试与集成校验套件
+│   └── test_lab.py                 # 14 项自动化单元测试与集成校验套件
 ├── outputs/
 │   ├── report.html / missing.html / evaluation.html
 │   ├── full_case_report.html       # 完整 49 疾病知识推导可视化报告
@@ -54,7 +54,7 @@ python python-lab/run.py --case 156 --hide E_123 --html outputs/missing.html
 # （需在 ddxplus-raw/ 下放置官方 train.csv 与 test.csv）
 python python-lab/full_ddxplus.py
 
-# 4. 运行自动化单元测试与端到端一致性校验（13 项测试）
+# 4. 运行自动化单元测试与端到端一致性校验（14 项测试）
 python python-lab/test_lab.py
 ```
 

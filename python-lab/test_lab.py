@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 LAB_DIR = Path(__file__).resolve().parent
@@ -12,6 +13,7 @@ if str(LAB_DIR) not in sys.path:
     sys.path.insert(0, str(LAB_DIR))
 
 from bayes import estimate_network, infer, multiply, restrict, sum_out
+from build_docx_report import DOCX_PATH, latex_to_unicode
 from data import age_group, load_dataset
 from full_ddxplus import (
     RAW_DIR,
@@ -196,6 +198,39 @@ class TestCliAndFullDataset(unittest.TestCase):
         ranked0 = fast_rank_diseases(scorer, [t for t in case0["evidences"] if t in bin_set])
         self.assertEqual(post0[0][0], ranked0[0][0])
         self.assertEqual(post0[0][0], "GERD")
+
+
+class TestDocxReport(unittest.TestCase):
+    def test_latex_fallback_and_docx_integrity(self):
+        # 校验平衡括号公式兜底转换不会残留原始 LaTeX 指令
+        frac_out = latex_to_unicode(r"P(D = d) = \frac{\text{count}(D = d) + \alpha}{N + \alpha \cdot K}")
+        self.assertNotIn(r"\frac", frac_out)
+        self.assertNotIn(r"\text", frac_out)
+        under_out = latex_to_unicode(r"\log P(d, E) = \underbrace{\log P(d) + \sum_{f=1}^{208} \log P(E_f=0 \mid d)}_{\text{base\_log}[d]}")
+        self.assertNotIn(r"\underbrace", under_out)
+        self.assertIn("base_log[d]", under_out)
+        self.assertEqual(latex_to_unicode(r"2^d"), "2ᵈ")
+        self.assertEqual(latex_to_unicode(r"99.999999992\%"), "99.999999992%")
+        self.assertEqual(latex_to_unicode(r"E_j \in \{0, 1\}"), "Eⱼ ∈ {0, 1}")
+
+        # 校验已生成的 Word 报告中包含原生 OMML 公式，且非代码正文文本无残留 LaTeX / Markdown 标记
+        self.assertTrue(DOCX_PATH.exists(), "Word 实验报告文件不存在")
+        from lxml import etree
+
+        with zipfile.ZipFile(DOCX_PATH) as z:
+            root = etree.fromstring(z.read("word/document.xml"))
+        w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        m_ns = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+        self.assertGreater(len(root.findall(f".//{{{m_ns}}}oMath")), 30)
+        self.assertEqual(len(root.findall(f".//{{{m_ns}}}oMathPara")), 3)
+
+        for run in root.findall(f".//{{{w_ns}}}r"):
+            rfonts = run.find(f"{{{w_ns}}}rPr/{{{w_ns}}}rFonts")
+            if rfonts is not None and rfonts.get(f"{{{w_ns}}}ascii") == "Consolas":
+                continue
+            txt = "".join(t.text or "" for t in run.findall(f"{{{w_ns}}}t"))
+            for bad in (r"\frac", r"\underbrace", r"\%", "**", "$"):
+                self.assertNotIn(bad, txt, f"发现未转换标记 {bad!r} 于文本 {txt!r}")
 
 
 if __name__ == "__main__":

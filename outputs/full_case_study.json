@@ -1,0 +1,1442 @@
+{
+  "dataset_summary": {
+    "train_rows": 1025602,
+    "num_diseases": 49,
+    "num_binary_features": 208,
+    "stratified_tree_train_rows": 7350
+  },
+  "case0": {
+    "row_index": 0,
+    "age": 49,
+    "sex": "女",
+    "pathology": "GERD",
+    "initial_evidence": "E_201",
+    "evidences": [
+      "E_53",
+      "E_54_@_V_112",
+      "E_54_@_V_161",
+      "E_54_@_V_180",
+      "E_54_@_V_181",
+      "E_55_@_V_29",
+      "E_55_@_V_101",
+      "E_55_@_V_103",
+      "E_56_@_6",
+      "E_57_@_V_29",
+      "E_57_@_V_101",
+      "E_58_@_3",
+      "E_59_@_2",
+      "E_70",
+      "E_78",
+      "E_98",
+      "E_140",
+      "E_167",
+      "E_173",
+      "E_201",
+      "E_204_@_V_10",
+      "E_217"
+    ],
+    "differential_diagnosis": [
+      [
+        "Bronchitis",
+        0.20230062181160519
+      ],
+      [
+        "GERD",
+        0.17922682408564053
+      ],
+      [
+        "Possible NSTEMI / STEMI",
+        0.14309132471769756
+      ],
+      [
+        "Unstable angina",
+        0.1344856218328563
+      ],
+      [
+        "Pericarditis",
+        0.09757216830089709
+      ],
+      [
+        "Anemia",
+        0.09706153313080657
+      ],
+      [
+        "Stable angina",
+        0.07488477210980934
+      ],
+      [
+        "Boerhaave",
+        0.07137713401068731
+      ]
+    ]
+  },
+  "tutorial_model_on_case0": {
+    "bn_top1": "过敏性鼻窦炎",
+    "bn_top1_prob": 0.992539746493914,
+    "bn_all": [
+      [
+        "过敏性鼻窦炎",
+        0.992539746493914
+      ],
+      [
+        "支气管炎",
+        0.0043659463749033305
+      ],
+      [
+        "上呼吸道感染",
+        0.001752971656131566
+      ],
+      [
+        "流感",
+        0.0010714077385509243
+      ],
+      [
+        "肺炎",
+        0.00026992773650026165
+      ]
+    ],
+    "tree_pred": "过敏性鼻窦炎",
+    "tree_path": [
+      {
+        "feature": "E_123",
+        "value": 0,
+        "fallback": false
+      },
+      {
+        "feature": "E_88",
+        "value": 0,
+        "fallback": false
+      },
+      {
+        "feature": "E_97",
+        "value": 0,
+        "fallback": false
+      },
+      {
+        "feature": "E_144",
+        "value": 0,
+        "fallback": false
+      }
+    ]
+  },
+  "case0_progressive_bn": [
+    {
+      "stage": "Stage 0: 仅先验（无观测证据）",
+      "observed_count": 0,
+      "eliminated_count": 208,
+      "evidence": {},
+      "normalizer": 1.0,
+      "gold_prob": 0.025330253663283123,
+      "top5": [
+        [
+          "URTI",
+          0.06275916466712361
+        ],
+        [
+          "Viral pharyngitis",
+          0.060101340514463496
+        ],
+        [
+          "Anemia",
+          0.049398869595993176
+        ],
+        [
+          "HIV (initial infection)",
+          0.02828837489555414
+        ],
+        [
+          "Localized edema",
+          0.027130086159912095
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 1: 首发主诉 咳嗽 (E_201=1)",
+      "observed_count": 1,
+      "eliminated_count": 207,
+      "evidence": {
+        "E_201": 1
+      },
+      "normalizer": 0.31146347629266213,
+      "gold_prob": 0.05624714174082363,
+      "top5": [
+        [
+          "URTI",
+          0.13751738585112339
+        ],
+        [
+          "Viral pharyngitis",
+          0.11592446908880187
+        ],
+        [
+          "Bronchitis",
+          0.07204859792202488
+        ],
+        [
+          "Influenza",
+          0.06892153418324264
+        ],
+        [
+          "Pneumonia",
+          0.06676783029494437
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 2: + 存在疼痛 (E_53=1)",
+      "observed_count": 2,
+      "eliminated_count": 206,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1
+      },
+      "normalizer": 0.23511520280853798,
+      "gold_prob": 0.07411633530305883,
+      "top5": [
+        [
+          "URTI",
+          0.1814711423812234
+        ],
+        [
+          "Viral pharyngitis",
+          0.15356579232915396
+        ],
+        [
+          "Bronchitis",
+          0.0949097004066819
+        ],
+        [
+          "Influenza",
+          0.09129881776936356
+        ],
+        [
+          "Pneumonia",
+          0.08708274517486929
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 3: + 明显超重 (E_70=1)",
+      "observed_count": 3,
+      "eliminated_count": 205,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_70": 1
+      },
+      "normalizer": 0.0164446776382993,
+      "gold_prob": 0.6378556424252646,
+      "top5": [
+        [
+          "GERD",
+          0.6378556424252646
+        ],
+        [
+          "Pancreatic neoplasm",
+          0.3614971635080346
+        ],
+        [
+          "Bronchitis",
+          5.139597666411382e-05
+        ],
+        [
+          "Chronic rhinosinusitis",
+          4.923670107647001e-05
+        ],
+        [
+          "Influenza",
+          4.8680933353858626e-05
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 4: + 过量饮酒史 (E_78=1)",
+      "observed_count": 4,
+      "eliminated_count": 204,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_70": 1,
+        "E_78": 1
+      },
+      "normalizer": 0.006347144633449063,
+      "gold_prob": 0.999667397624586,
+      "top5": [
+        [
+          "GERD",
+          0.999667397624586
+        ],
+        [
+          "Pneumonia",
+          7.744018364366443e-05
+        ],
+        [
+          "Stable angina",
+          7.018073364691241e-05
+        ],
+        [
+          "Unstable angina",
+          7.011611521298648e-05
+        ],
+        [
+          "Spontaneous rib fracture",
+          6.509158372688766e-05
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 5: + 妊娠可能 (E_167=1) + 黑便 (E_140=1)",
+      "observed_count": 6,
+      "eliminated_count": 202,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_70": 1,
+        "E_78": 1,
+        "E_167": 1,
+        "E_140": 1
+      },
+      "normalizer": 0.0006777086889936668,
+      "gold_prob": 0.9999999999749085,
+      "top5": [
+        [
+          "GERD",
+          0.9999999999749085
+        ],
+        [
+          "Spontaneous rib fracture",
+          1.8671521421156997e-11
+        ],
+        [
+          "Stable angina",
+          2.2751429861319843e-12
+        ],
+        [
+          "Unstable angina",
+          1.4547850608305446e-12
+        ],
+        [
+          "Pancreatic neoplasm",
+          1.3100605995854742e-12
+        ]
+      ]
+    },
+    {
+      "stage": "Stage 6: + 食管裂孔疝 (E_98=1) + 平卧加重 (E_217=1) + 烧心反酸 (E_173=1)",
+      "observed_count": 9,
+      "eliminated_count": 199,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_70": 1,
+        "E_78": 1,
+        "E_167": 1,
+        "E_140": 1,
+        "E_98": 1,
+        "E_217": 1,
+        "E_173": 1
+      },
+      "normalizer": 0.00022363322990663615,
+      "gold_prob": 1.0,
+      "top5": [
+        [
+          "GERD",
+          1.0
+        ],
+        [
+          "Bronchiolitis",
+          2.789208278642069e-20
+        ],
+        [
+          "Spontaneous rib fracture",
+          3.032953253304511e-22
+        ],
+        [
+          "Ebola",
+          2.98404712479256e-23
+        ],
+        [
+          "Stable angina",
+          1.4041017812052726e-24
+        ]
+      ]
+    },
+    {
+      "stage": "完整闭世界二值证据（208 项全已知）",
+      "observed_count": 208,
+      "eliminated_count": 0,
+      "evidence": {
+        "E_140": 1,
+        "E_167": 1,
+        "E_173": 1,
+        "E_201": 1,
+        "E_217": 1,
+        "E_53": 1,
+        "E_70": 1,
+        "E_78": 1,
+        "E_98": 1
+      },
+      "normalizer": 4.303525127255592e-06,
+      "gold_prob": 1.0,
+      "top5": [
+        [
+          "GERD",
+          1.0
+        ],
+        [
+          "Spontaneous rib fracture",
+          3.833398758771656e-27
+        ],
+        [
+          "Ebola",
+          1.3533316017822266e-27
+        ],
+        [
+          "Pancreatic neoplasm",
+          9.48946169268708e-28
+        ],
+        [
+          "Stable angina",
+          1.941744350829635e-28
+        ]
+      ]
+    }
+  ],
+  "case0_symptom_only_bn": [
+    {
+      "stage": "S0: 仅先验",
+      "observed_count": 0,
+      "eliminated_count": 208,
+      "evidence": {},
+      "normalizer": 1.0,
+      "gold_prob": 0.025330253663283123,
+      "top5": [
+        [
+          "URTI",
+          0.06275916466712361
+        ],
+        [
+          "Viral pharyngitis",
+          0.060101340514463496
+        ],
+        [
+          "Anemia",
+          0.049398869595993176
+        ],
+        [
+          "HIV (initial infection)",
+          0.02828837489555414
+        ],
+        [
+          "Localized edema",
+          0.027130086159912095
+        ]
+      ]
+    },
+    {
+      "stage": "S1: 咳嗽 (E_201=1)",
+      "observed_count": 1,
+      "eliminated_count": 207,
+      "evidence": {
+        "E_201": 1
+      },
+      "normalizer": 0.31146347629266213,
+      "gold_prob": 0.05624714174082363,
+      "top5": [
+        [
+          "URTI",
+          0.13751738585112339
+        ],
+        [
+          "Viral pharyngitis",
+          0.11592446908880187
+        ],
+        [
+          "Bronchitis",
+          0.07204859792202488
+        ],
+        [
+          "Influenza",
+          0.06892153418324264
+        ],
+        [
+          "Pneumonia",
+          0.06676783029494437
+        ]
+      ]
+    },
+    {
+      "stage": "S2: +疼痛 (E_53=1)",
+      "observed_count": 2,
+      "eliminated_count": 206,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1
+      },
+      "normalizer": 0.23511520280853798,
+      "gold_prob": 0.07411633530305883,
+      "top5": [
+        [
+          "URTI",
+          0.1814711423812234
+        ],
+        [
+          "Viral pharyngitis",
+          0.15356579232915396
+        ],
+        [
+          "Bronchitis",
+          0.0949097004066819
+        ],
+        [
+          "Influenza",
+          0.09129881776936356
+        ],
+        [
+          "Pneumonia",
+          0.08708274517486929
+        ]
+      ]
+    },
+    {
+      "stage": "S3: +黑便 (E_140=1)",
+      "observed_count": 3,
+      "eliminated_count": 205,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_140": 1
+      },
+      "normalizer": 0.00536492264270104,
+      "gold_prob": 0.998400128255439,
+      "top5": [
+        [
+          "GERD",
+          0.998400128255439
+        ],
+        [
+          "Bronchitis",
+          0.00015754006617351395
+        ],
+        [
+          "Chronic rhinosinusitis",
+          0.0001509214076511285
+        ],
+        [
+          "Influenza",
+          0.0001492178563329096
+        ],
+        [
+          "Pneumonia",
+          0.00014813337763684362
+        ]
+      ]
+    },
+    {
+      "stage": "S4: +平卧加重坐起缓解 (E_217=1)",
+      "observed_count": 4,
+      "eliminated_count": 204,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_140": 1,
+        "E_217": 1
+      },
+      "normalizer": 0.003454067433479677,
+      "gold_prob": 0.9999998354398262,
+      "top5": [
+        [
+          "GERD",
+          0.9999998354398262
+        ],
+        [
+          "Spontaneous rib fracture",
+          3.104369530181602e-08
+        ],
+        [
+          "Acute rhinosinusitis",
+          1.6086075885582423e-08
+        ],
+        [
+          "Myocarditis",
+          1.589447869447114e-08
+        ],
+        [
+          "Pulmonary neoplasm",
+          1.1807490336626549e-08
+        ]
+      ]
+    },
+    {
+      "stage": "S5: +胃灼热反酸 (E_173=1)",
+      "observed_count": 5,
+      "eliminated_count": 203,
+      "evidence": {
+        "E_201": 1,
+        "E_53": 1,
+        "E_140": 1,
+        "E_217": 1,
+        "E_173": 1
+      },
+      "normalizer": 0.002585531441975768,
+      "gold_prob": 0.9999999999711121,
+      "top5": [
+        [
+          "GERD",
+          0.9999999999711121
+        ],
+        [
+          "Bronchiolitis",
+          1.1542249352639356e-11
+        ],
+        [
+          "Spontaneous rib fracture",
+          7.257953218478186e-12
+        ],
+        [
+          "Myocarditis",
+          1.9172711714888144e-12
+        ],
+        [
+          "Acute rhinosinusitis",
+          1.5824548645194748e-12
+        ]
+      ]
+    },
+    {
+      "stage": "完整闭世界二值证据（208 项全已知）",
+      "observed_count": 208,
+      "eliminated_count": 0,
+      "evidence": {
+        "E_140": 1,
+        "E_167": 1,
+        "E_173": 1,
+        "E_201": 1,
+        "E_217": 1,
+        "E_53": 1,
+        "E_70": 1,
+        "E_78": 1,
+        "E_98": 1
+      },
+      "normalizer": 4.303525127255592e-06,
+      "gold_prob": 1.0,
+      "top5": [
+        [
+          "GERD",
+          1.0
+        ],
+        [
+          "Spontaneous rib fracture",
+          3.833398758771656e-27
+        ],
+        [
+          "Ebola",
+          1.3533316017822266e-27
+        ],
+        [
+          "Pancreatic neoplasm",
+          9.48946169268708e-28
+        ],
+        [
+          "Stable angina",
+          1.941744350829635e-28
+        ]
+      ]
+    }
+  ],
+  "case0_tree_predictions": {
+    "ID3 浅层树 (max_depth=6, min_leaf=8)": {
+      "label": "Acute otitis media",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_201",
+          "value": 1,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "Acute laryngitis": 37,
+        "Acute otitis media": 73,
+        "Acute rhinosinusitis": 27,
+        "Bronchitis": 58,
+        "Chronic rhinosinusitis": 38,
+        "GERD": 31,
+        "Influenza": 5,
+        "Pancreatic neoplasm": 4,
+        "Pulmonary neoplasm": 4,
+        "Spontaneous rib fracture": 1,
+        "URTI": 47,
+        "Viral pharyngitis": 47
+      },
+      "n": 372,
+      "confidence": 0.19623655913978494,
+      "fallback": false
+    },
+    "ID3 中等深度树 (max_depth=12, min_leaf=3)": {
+      "label": "Acute otitis media",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_201",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_124",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_41",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_123",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_212",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_222",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_1",
+          "value": 0,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "Acute laryngitis": 10,
+        "Acute otitis media": 33,
+        "Acute rhinosinusitis": 3,
+        "Bronchitis": 9,
+        "Chronic rhinosinusitis": 4,
+        "GERD": 9,
+        "Influenza": 5,
+        "Pancreatic neoplasm": 4,
+        "Spontaneous rib fracture": 1,
+        "URTI": 6,
+        "Viral pharyngitis": 3
+      },
+      "n": 87,
+      "confidence": 0.3793103448275862,
+      "fallback": false
+    },
+    "ID3 未预剪枝树 (max_depth=None, min_leaf=1)": {
+      "label": "GERD",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_201",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_124",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_41",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_123",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_212",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_222",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_1",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_181",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_70",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_215",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_173",
+          "value": 1,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "GERD": 1
+      },
+      "n": 1,
+      "confidence": 1.0,
+      "fallback": false
+    }
+  },
+  "case7": {
+    "row_index": 7,
+    "age": 97,
+    "sex": "男",
+    "pathology": "Spontaneous pneumothorax",
+    "initial_evidence": "E_14",
+    "evidences": [
+      "E_14",
+      "E_21",
+      "E_53",
+      "E_54_@_V_71",
+      "E_54_@_V_191",
+      "E_55_@_V_159",
+      "E_56_@_7",
+      "E_57_@_V_123",
+      "E_58_@_4",
+      "E_59_@_5",
+      "E_66",
+      "E_123",
+      "E_165",
+      "E_204_@_V_10",
+      "E_218",
+      "E_220"
+    ],
+    "differential_diagnosis": [
+      [
+        "Unstable angina",
+        0.1069190530542801
+      ],
+      [
+        "Spontaneous pneumothorax",
+        0.10623392228338295
+      ],
+      [
+        "Possible NSTEMI / STEMI",
+        0.09127403180165326
+      ],
+      [
+        "Pulmonary embolism",
+        0.09069042040148312
+      ],
+      [
+        "Stable angina",
+        0.08903416547770727
+      ],
+      [
+        "Atrial fibrillation",
+        0.07281625511964626
+      ],
+      [
+        "Panic attack",
+        0.0702404348855412
+      ],
+      [
+        "Myocarditis",
+        0.06923728345917014
+      ],
+      [
+        "Acute pulmonary edema",
+        0.06642348093088675
+      ],
+      [
+        "Pericarditis",
+        0.0659776259105425
+      ],
+      [
+        "Guillain-Barré syndrome",
+        0.06277737180113709
+      ],
+      [
+        "Acute dystonic reactions",
+        0.04420847687451707
+      ],
+      [
+        "Sarcoidosis",
+        0.03620309385675092
+      ],
+      [
+        "Scombroid food poisoning",
+        0.027964384143301362
+      ]
+    ]
+  },
+  "case7_progressive_bn": [
+    {
+      "stage": "P0: 仅先验",
+      "observed_count": 0,
+      "eliminated_count": 208,
+      "evidence": {},
+      "normalizer": 1.0,
+      "gold_prob": 0.009908828636641508,
+      "top5": [
+        [
+          "URTI",
+          0.06275916466712361
+        ],
+        [
+          "Viral pharyngitis",
+          0.060101340514463496
+        ],
+        [
+          "Anemia",
+          0.049398869595993176
+        ],
+        [
+          "HIV (initial infection)",
+          0.02828837489555414
+        ],
+        [
+          "Localized edema",
+          0.027130086159912095
+        ]
+      ]
+    },
+    {
+      "stage": "P1: 静息胸痛 (E_14=1) + 疼痛 (E_53=1)",
+      "observed_count": 2,
+      "eliminated_count": 206,
+      "evidence": {
+        "E_14": 1,
+        "E_53": 1
+      },
+      "normalizer": 0.019318433244776417,
+      "gold_prob": 0.29190826547598153,
+      "top5": [
+        [
+          "Unstable angina",
+          0.7065056558720684
+        ],
+        [
+          "Spontaneous pneumothorax",
+          0.29190826547598153
+        ],
+        [
+          "Viral pharyngitis",
+          5.046780311731869e-05
+        ],
+        [
+          "Localized edema",
+          5.046581324579145e-05
+        ],
+        [
+          "Pulmonary embolism",
+          5.046576610618566e-05
+        ]
+      ]
+    },
+    {
+      "stage": "P2: + 呼吸困难 (E_66=1) + 深吸气加重 (E_220=1)",
+      "observed_count": 4,
+      "eliminated_count": 204,
+      "evidence": {
+        "E_14": 1,
+        "E_53": 1,
+        "E_66": 1,
+        "E_220": 1
+      },
+      "normalizer": 0.0033273177383414346,
+      "gold_prob": 0.9993684172321013,
+      "top5": [
+        [
+          "Spontaneous pneumothorax",
+          0.9993684172321013
+        ],
+        [
+          "Pulmonary embolism",
+          0.0001518259990700893
+        ],
+        [
+          "Pericarditis",
+          0.00012821113525261668
+        ],
+        [
+          "Spontaneous rib fracture",
+          0.00012512337411406675
+        ],
+        [
+          "Unstable angina",
+          0.00012203448949107195
+        ]
+      ]
+    },
+    {
+      "stage": "P3: + COPD史 (E_123=1) + 活动加重 (E_218=1)",
+      "observed_count": 6,
+      "eliminated_count": 202,
+      "evidence": {
+        "E_14": 1,
+        "E_53": 1,
+        "E_66": 1,
+        "E_220": 1,
+        "E_123": 1,
+        "E_218": 1
+      },
+      "normalizer": 0.0011178765601249543,
+      "gold_prob": 0.9999999788549305,
+      "top5": [
+        [
+          "Spontaneous pneumothorax",
+          0.9999999788549305
+        ],
+        [
+          "Unstable angina",
+          1.2263477167822489e-08
+        ],
+        [
+          "Pneumonia",
+          8.86161591783893e-09
+        ],
+        [
+          "Spontaneous rib fracture",
+          1.1406657474937509e-11
+        ],
+        [
+          "Myocarditis",
+          3.493708352651757e-12
+        ]
+      ]
+    },
+    {
+      "stage": "P4: + 既往气胸史 (E_21=1) + 家族气胸史 (E_165=1)",
+      "observed_count": 8,
+      "eliminated_count": 200,
+      "evidence": {
+        "E_14": 1,
+        "E_53": 1,
+        "E_66": 1,
+        "E_220": 1,
+        "E_123": 1,
+        "E_218": 1,
+        "E_21": 1,
+        "E_165": 1
+      },
+      "normalizer": 0.0006273446723202891,
+      "gold_prob": 1.0,
+      "top5": [
+        [
+          "Spontaneous pneumothorax",
+          1.0
+        ],
+        [
+          "Unstable angina",
+          4.841131820231216e-17
+        ],
+        [
+          "Pneumonia",
+          2.3790725797845978e-17
+        ],
+        [
+          "Bronchiolitis",
+          4.660695961010138e-18
+        ],
+        [
+          "Spontaneous rib fracture",
+          6.225375671843349e-19
+        ]
+      ]
+    },
+    {
+      "stage": "完整闭世界二值证据（208 项全已知）",
+      "observed_count": 208,
+      "eliminated_count": 0,
+      "evidence": {
+        "E_123": 1,
+        "E_14": 1,
+        "E_165": 1,
+        "E_21": 1,
+        "E_218": 1,
+        "E_220": 1,
+        "E_53": 1,
+        "E_66": 1
+      },
+      "normalizer": 0.00012493146040707482,
+      "gold_prob": 1.0,
+      "top5": [
+        [
+          "Spontaneous pneumothorax",
+          1.0
+        ],
+        [
+          "Myocarditis",
+          2.042637535065659e-21
+        ],
+        [
+          "Unstable angina",
+          6.938640803483165e-23
+        ],
+        [
+          "Pericarditis",
+          6.50178488172102e-23
+        ],
+        [
+          "Spontaneous rib fracture",
+          1.9635414295527132e-23
+        ]
+      ]
+    }
+  ],
+  "case7_tree_predictions": {
+    "ID3 浅层树 (max_depth=6, min_leaf=8)": {
+      "label": "Pericarditis",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_216",
+          "value": 0,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "Pericarditis": 109,
+        "Pulmonary embolism": 15,
+        "Spontaneous pneumothorax": 25
+      },
+      "n": 149,
+      "confidence": 0.7315436241610739,
+      "fallback": false
+    },
+    "ID3 中等深度树 (max_depth=12, min_leaf=3)": {
+      "label": "Spontaneous pneumothorax",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_216",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_3",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_196",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_21",
+          "value": 1,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "Spontaneous pneumothorax": 20
+      },
+      "n": 20,
+      "confidence": 1.0,
+      "fallback": false
+    },
+    "ID3 未预剪枝树 (max_depth=None, min_leaf=1)": {
+      "label": "Spontaneous pneumothorax",
+      "path": [
+        {
+          "feature": "E_53",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_129",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_79",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_151",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_220",
+          "value": 1,
+          "fallback": false
+        },
+        {
+          "feature": "E_216",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_3",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_196",
+          "value": 0,
+          "fallback": false
+        },
+        {
+          "feature": "E_21",
+          "value": 1,
+          "fallback": false
+        }
+      ],
+      "counts": {
+        "Spontaneous pneumothorax": 20
+      },
+      "n": 20,
+      "confidence": 1.0,
+      "fallback": false
+    }
+  },
+  "evaluation": {
+    "test_total": 4836,
+    "test_per_disease": 100,
+    "bayesian_network": {
+      "top1_accuracy": 0.9909015715467329,
+      "top3_accuracy": 1.0,
+      "top5_accuracy": 1.0,
+      "top1_correct": 4792,
+      "lowest_diseases": [
+        {
+          "disease": "Acute rhinosinusitis",
+          "disease_zh": "急性鼻窦炎",
+          "accuracy": 0.67,
+          "correct": 67,
+          "total": 100
+        },
+        {
+          "disease": "Myocarditis",
+          "disease_zh": "心肌炎",
+          "accuracy": 0.95,
+          "correct": 95,
+          "total": 100
+        },
+        {
+          "disease": "Unstable angina",
+          "disease_zh": "不稳定型心绞痛",
+          "accuracy": 0.97,
+          "correct": 97,
+          "total": 100
+        },
+        {
+          "disease": "Cluster headache",
+          "disease_zh": "丛集性头痛",
+          "accuracy": 0.99,
+          "correct": 99,
+          "total": 100
+        },
+        {
+          "disease": "SLE",
+          "disease_zh": "系统性红斑狼疮（SLE）",
+          "accuracy": 0.99,
+          "correct": 99,
+          "total": 100
+        },
+        {
+          "disease": "Viral pharyngitis",
+          "disease_zh": "病毒性咽炎",
+          "accuracy": 0.99,
+          "correct": 99,
+          "total": 100
+        },
+        {
+          "disease": "Acute COPD exacerbation / infection",
+          "disease_zh": "急性 COPD 加重/感染",
+          "accuracy": 1.0,
+          "correct": 100,
+          "total": 100
+        },
+        {
+          "disease": "Acute dystonic reactions",
+          "disease_zh": "急性肌张力障碍反应",
+          "accuracy": 1.0,
+          "correct": 100,
+          "total": 100
+        },
+        {
+          "disease": "Acute laryngitis",
+          "disease_zh": "急性喉炎",
+          "accuracy": 1.0,
+          "correct": 100,
+          "total": 100
+        },
+        {
+          "disease": "Acute otitis media",
+          "disease_zh": "急性中耳炎",
+          "accuracy": 1.0,
+          "correct": 100,
+          "total": 100
+        }
+      ]
+    },
+    "decision_trees": {
+      "ID3 浅层树 (max_depth=6, min_leaf=8)": {
+        "accuracy": 0.49503722084367247,
+        "correct": 2394,
+        "total": 4836,
+        "size": {
+          "nodes": 93,
+          "leaves": 49,
+          "depth": 6
+        }
+      },
+      "ID3 中等深度树 (max_depth=12, min_leaf=3)": {
+        "accuracy": 0.8513234077750207,
+        "correct": 4117,
+        "total": 4836,
+        "size": {
+          "nodes": 433,
+          "leaves": 223,
+          "depth": 12
+        }
+      },
+      "ID3 未预剪枝树 (max_depth=None, min_leaf=1)": {
+        "accuracy": 0.9445822994210091,
+        "correct": 4568,
+        "total": 4836,
+        "size": {
+          "nodes": 1021,
+          "leaves": 530,
+          "depth": 29
+        }
+      }
+    }
+  }
+}

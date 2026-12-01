@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python 知识表达实验报告</title>
+<style>
+body{font:16px/1.7 system-ui;max-width:840px;margin:32px auto;padding:0 18px;color:#172236}
+section{background:#f6f7fc;border:1px solid #dee4f1;border-radius:12px;padding:16px;margin:18px 0;overflow:auto}
+meter{display:block;width:100%;height:16px}
+pre{max-height:20rem;overflow:auto} summary{cursor:pointer} table{border-collapse:collapse}
+td,th{padding:6px 10px;border:1px solid #dee4f1;text-align:left}
+</style>
+<h1>Python 知识表达实验</h1><p>仅用于教学，不构成医疗建议或临床决策依据。</p>
+<p>病例 test-156 · 测试标签 上呼吸道感染</p>
+<p>输入证据 · 鼻塞/流涕 = 是、咽痛 = 是、咳嗽 = 否、咳痰 = 是、呼吸困难 = 否、寒战 = 否、多汗 = 是、肌肉酸痛 = 是、食欲下降 = 否、乏力 = 否、夜间加重 = 否、喘鸣 = 否、吸烟 = 否、COPD 史 = 否、二手烟 = 是、接触史 = 是、年龄段 = 18–39、性别 = 男</p>
+<section><h2>贝叶斯网络后验分布</h2><p>上呼吸道感染 · 100.00%<meter min="0" max="1" value="0.9999999999210781">100.00%</meter></p><p>流感 · 0.00%<meter min="0" max="1" value="7.88325232454925e-11">0.00%</meter></p><p>支气管炎 · 0.00%<meter min="0" max="1" value="6.048654759136402e-14">0.00%</meter></p><p>肺炎 · 0.00%<meter min="0" max="1" value="2.865919492199389e-14">0.00%</meter></p><p>过敏性鼻窦炎 · 0.00%<meter min="0" max="1" value="1.9688567429930524e-16">0.00%</meter></p>
+<p>归一化分母 Z = 0.0010718</p>
+<details><summary>展开消元顺序和中间因子</summary><pre>[]</pre></details></section>
+<section><h2>决策树判定路径</h2><ol><li>COPD 史 = 否</li><li>乏力 = 否</li><li>咽痛 = 是</li><li>寒战 = 否</li></ol>
+<p>预测 · 上呼吸道感染。节点类别分布 · 上呼吸道感染 619 条、支气管炎 77 条、流感 33 条。</p>
+<details><summary>展开 IF–THEN 规则与覆盖样本数</summary><ul><li>IF COPD 史 = 否 AND 乏力 = 否 AND 咽痛 = 是 AND 寒战 = 否 THEN 上呼吸道感染（覆盖 729 条，置信度 84.91%）</li><li>IF COPD 史 = 否 AND 乏力 = 否 AND 咽痛 = 是 AND 寒战 = 是 THEN 流感（覆盖 79 条，置信度 100.00%）</li><li>IF COPD 史 = 否 AND 乏力 = 否 AND 咽痛 = 否 AND 肌肉酸痛 = 否 THEN 过敏性鼻窦炎（覆盖 1021 条，置信度 78.35%）</li><li>IF COPD 史 = 否 AND 乏力 = 否 AND 咽痛 = 否 AND 肌肉酸痛 = 是 THEN 肺炎（覆盖 326 条，置信度 48.77%）</li><li>IF COPD 史 = 否 AND 乏力 = 是 THEN 流感（覆盖 619 条，置信度 100.00%）</li><li>IF COPD 史 = 是 AND 肌肉酸痛 = 否 AND 寒战 = 否 AND 食欲下降 = 否 THEN 支气管炎（覆盖 651 条，置信度 98.16%）</li><li>IF COPD 史 = 是 AND 肌肉酸痛 = 否 AND 寒战 = 否 AND 食欲下降 = 是 THEN 肺炎（覆盖 31 条，置信度 100.00%）</li><li>IF COPD 史 = 是 AND 肌肉酸痛 = 否 AND 寒战 = 是 THEN 肺炎（覆盖 111 条，置信度 100.00%）</li><li>IF COPD 史 = 是 AND 肌肉酸痛 = 是 THEN 肺炎（覆盖 433 条，置信度 100.00%）</li></ul></details></section>
+<section><h2>留出集评估</h2><h3>贝叶斯网络 · 准确率 97.80%</h3><table><thead><tr><th>真实 / 预测</th><th>上呼吸道感染</th><th>支气管炎</th><th>肺炎</th><th>流感</th><th>过敏性鼻窦炎</th></tr></thead><tbody><tr><th>上呼吸道感染</th><td>196</td><td>0</td><td>0</td><td>4</td><td>0</td></tr><tr><th>支气管炎</th><td>1</td><td>198</td><td>0</td><td>0</td><td>1</td></tr><tr><th>肺炎</th><td>1</td><td>10</td><td>189</td><td>0</td><td>0</td></tr><tr><th>流感</th><td>5</td><td>0</td><td>0</td><td>195</td><td>0</td></tr><tr><th>过敏性鼻窦炎</th><td>0</td><td>0</td><td>0</td><td>0</td><td>200</td></tr></tbody></table><h3>预剪枝决策树 · 准确率 85.80% · 17 节点 / 9 叶 / 深度 4</h3><table><thead><tr><th>真实 / 预测</th><th>上呼吸道感染</th><th>支气管炎</th><th>肺炎</th><th>流感</th><th>过敏性鼻窦炎</th></tr></thead><tbody><tr><th>上呼吸道感染</th><td>148</td><td>0</td><td>34</td><td>0</td><td>18</td></tr><tr><th>支气管炎</th><td>23</td><td>154</td><td>0</td><td>0</td><td>23</td></tr><tr><th>肺炎</th><td>0</td><td>10</td><td>179</td><td>0</td><td>11</td></tr><tr><th>流感</th><td>10</td><td>0</td><td>11</td><td>177</td><td>2</td></tr><tr><th>过敏性鼻窦炎</th><td>0</td><td>0</td><td>0</td><td>0</td><td>200</td></tr></tbody></table><h3>未设预剪枝限制 · 准确率 96.50% · 334 节点 / 180 叶 / 深度 18</h3><table><thead><tr><th>真实 / 预测</th><th>上呼吸道感染</th><th>支气管炎</th><th>肺炎</th><th>流感</th><th>过敏性鼻窦炎</th></tr></thead><tbody><tr><th>上呼吸道感染</th><td>189</td><td>2</td><td>1</td><td>8</td><td>0</td></tr><tr><th>支气管炎</th><td>1</td><td>191</td><td>5</td><td>0</td><td>3</td></tr><tr><th>肺炎</th><td>1</td><td>9</td><td>190</td><td>0</td><td>0</td></tr><tr><th>流感</th><td>4</td><td>0</td><td>1</td><td>195</td><td>0</td></tr><tr><th>过敏性鼻窦炎</th><td>0</td><td>0</td><td>0</td><td>0</td><td>200</td></tr></tbody></table></section>
+</html>

@@ -1,0 +1,11 @@
+# 完整 DDXPlus 原始 CSV 文件体积过大（train.csv 640MB / test.csv 84MB），不纳入版本库
+ddxplus-raw/*.csv
+
+# Python 缓存与临时文件
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+*.tmp
+~$*.docx

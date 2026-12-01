@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>完整 DDXPlus（49 疾病）知识推导实验报告</title>
+<style>
+body{font:15px/1.7 "Microsoft YaHei",system-ui;max-width:960px;margin:28px auto;padding:0 18px;color:#172236;background:#fff}
+section{background:#f6f8fc;border:1px solid #dce3f0;border-radius:12px;padding:16px 20px;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin-top:8px;background:#fff}
+th,td{padding:7px 10px;border:1px solid #dce3f0;text-align:left;font-size:14px}
+th{background:#eef2fa}
+.badge{display:inline-block;background:#e6efff;color:#1b4dc4;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+</style>
+<h1>完整 DDXPlus（49 种疾病）知识表达与病例推导</h1>
+<p><span class="badge">病例 full-test-0</span> 真实标签：<strong>胃食管反流病（GERD）</strong> · 年龄 49 岁 · 性别 女 · 首发主诉 咳嗽 (E_201)</p>
+
+<section>
+<h2>1. 教程 5 疾病子集模型在该病例上的局限（封闭世界对比）</h2>
+<p>仅输入与教程重叠的 16 项二值特征（咳嗽=是，其余 15 项=否）：</p>
+<ul>
+<li>教程贝叶斯网络预测：<strong>过敏性鼻窦炎</strong>（99.25%）</li>
+<li>教程预剪枝决策树预测：<strong>过敏性鼻窦炎</strong></li>
+<li>原因：教程子集仅覆盖 5 种呼吸道疾病，不包含胃食管反流病（GERD），也缺少胸痛（E_53）、烧心反酸（E_173）、平卧加重（E_217）等关键鉴别特征。</li>
+</ul>
+</section>
+
+<section>
+<h2>2. 完整 49 疾病贝叶斯网络分步知识推导（变量消元）</h2>
+<table>
+<thead><tr><th>问诊与证据阶段</th><th>已观测变量</th><th>消元变量数</th><th>GERD 后验</th><th>当前 Top-3 候选诊断</th></tr></thead>
+<tbody><tr><td>Stage 0: 仅先验（无观测证据）</td><td>0</td><td>208</td><td>2.533%</td><td>上呼吸道感染（URTI） (6.28%)；病毒性咽炎 (6.01%)；贫血 (4.94%)</td></tr><tr><td>Stage 1: 首发主诉 咳嗽 (E_201=1)</td><td>1</td><td>207</td><td>5.625%</td><td>上呼吸道感染（URTI） (13.75%)；病毒性咽炎 (11.59%)；支气管炎 (7.20%)</td></tr><tr><td>Stage 2: + 存在疼痛 (E_53=1)</td><td>2</td><td>206</td><td>7.412%</td><td>上呼吸道感染（URTI） (18.15%)；病毒性咽炎 (15.36%)；支气管炎 (9.49%)</td></tr><tr><td>Stage 3: + 明显超重 (E_70=1)</td><td>3</td><td>205</td><td>63.786%</td><td>胃食管反流病（GERD） (63.79%)；胰腺肿瘤 (36.15%)；支气管炎 (0.01%)</td></tr><tr><td>Stage 4: + 过量饮酒史 (E_78=1)</td><td>4</td><td>204</td><td>99.967%</td><td>胃食管反流病（GERD） (99.97%)；肺炎 (0.01%)；稳定型心绞痛 (0.01%)</td></tr><tr><td>Stage 5: + 妊娠可能 (E_167=1) + 黑便 (E_140=1)</td><td>6</td><td>202</td><td>100.000%</td><td>胃食管反流病（GERD） (100.00%)；自发性肋骨骨折 (0.00%)；稳定型心绞痛 (0.00%)</td></tr><tr><td>Stage 6: + 食管裂孔疝 (E_98=1) + 平卧加重 (E_217=1) + 烧心反酸 (E_173=1)</td><td>9</td><td>199</td><td>100.000%</td><td>胃食管反流病（GERD） (100.00%)；细支气管炎 (0.00%)；自发性肋骨骨折 (0.00%)</td></tr><tr><td>完整闭世界二值证据（208 项全已知）</td><td>208</td><td>0</td><td>100.000%</td><td>胃食管反流病（GERD） (100.00%)；自发性肋骨骨折 (0.00%)；埃博拉出血热 (0.00%)</td></tr></tbody>
+</table>
+</section>
+
+<section>
+<h2>3. 完整 49 疾病 ID3 决策树判定路径（基于 7,350 例分层训练）</h2>
+<h3>ID3 浅层树 (max_depth=6, min_leaf=8) · 预测：急性中耳炎（叶样本 372，置信度 19.62%）</h3><ol><li>存在与就诊相关的疼痛 (E_53) = 是</li><li>Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for? (E_129) = 否</li><li>吸烟史 (E_79) = 否</li><li>Do you have swelling in one or more areas of your body? (E_151) = 否</li><li>深吸气时疼痛加重 (E_220) = 否</li><li>咳嗽 (E_201) = 是</li></ol><h3>ID3 中等深度树 (max_depth=12, min_leaf=3) · 预测：急性中耳炎（叶样本 87，置信度 37.93%）</h3><ol><li>存在与就诊相关的疼痛 (E_53) = 是</li><li>Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for? (E_129) = 否</li><li>吸烟史 (E_79) = 否</li><li>Do you have swelling in one or more areas of your body? (E_151) = 否</li><li>深吸气时疼痛加重 (E_220) = 否</li><li>咳嗽 (E_201) = 是</li><li>Do you have asthma or have you ever had to use a bronchodilator in the past? (E_124) = 否</li><li>近期接触患病人员史 (E_41) = 否</li><li>慢性阻塞性肺病（COPD）史 (E_123) = 否</li><li>Have you noticed that the tone of your voice has become deeper, softer or hoarse? (E_212) = 否</li><li>二手烟暴露史 (E_222) = 否</li><li>Are you currently being treated or have you recently been treated with an oral antibiotic for an ear infection? (E_1) = 否</li></ol><h3>ID3 未预剪枝树 (max_depth=None, min_leaf=1) · 预测：胃食管反流病（GERD）（叶样本 1，置信度 100.00%）</h3><ol><li>存在与就诊相关的疼痛 (E_53) = 是</li><li>Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for? (E_129) = 否</li><li>吸烟史 (E_79) = 否</li><li>Do you have swelling in one or more areas of your body? (E_151) = 否</li><li>深吸气时疼痛加重 (E_220) = 否</li><li>咳嗽 (E_201) = 是</li><li>Do you have asthma or have you ever had to use a bronchodilator in the past? (E_124) = 否</li><li>近期接触患病人员史 (E_41) = 否</li><li>慢性阻塞性肺病（COPD）史 (E_123) = 否</li><li>Have you noticed that the tone of your voice has become deeper, softer or hoarse? (E_212) = 否</li><li>二手烟暴露史 (E_222) = 否</li><li>Are you currently being treated or have you recently been treated with an oral antibiotic for an ear infection? (E_1) = 否</li><li>鼻塞/流涕 (E_181) = 否</li><li>明显超重/肥胖 (E_70) = 是</li><li>Do you have symptoms that get worse after eating? (E_215) = 否</li><li>胃灼热感向咽喉反流伴苦味 (E_173) = 是</li></ol>
+</section>
+
+<section>
+<h2>4. DDXPlus 数据集原始参考鉴别诊断分布（含多值/连续疼痛特征）</h2>
+<table><thead><tr><th>鉴别诊断疾病</th><th>参考概率</th></tr></thead><tbody><tr><td>支气管炎</td><td>20.23%</td></tr><tr><td>胃食管反流病（GERD）</td><td>17.92%</td></tr><tr><td>疑似非ST段/ST段抬高型心肌梗死</td><td>14.31%</td></tr><tr><td>不稳定型心绞痛</td><td>13.45%</td></tr><tr><td>心包炎</td><td>9.76%</td></tr><tr><td>贫血</td><td>9.71%</td></tr><tr><td>稳定型心绞痛</td><td>7.49%</td></tr><tr><td>布尔哈夫综合征（自发性食管破裂）</td><td>7.14%</td></tr></tbody></table>
+</section>
+
+<section>
+<h2>5. 49 种疾病均衡留出集（4,836 例）总体评估</h2>
+<table><thead><tr><th>模型</th><th>Top-1 准确率</th><th>补充指标 / 模型规模</th></tr></thead><tbody><tr><td>完整 49 疾病贝叶斯网络（1,025,602 训练例）</td><td>99.09%</td><td>Top-3 100.00% / Top-5 100.00%</td></tr><tr><td>ID3 浅层树 (max_depth=6, min_leaf=8)</td><td>49.50%</td><td>93 节点 / 49 叶 / 深度 6</td></tr><tr><td>ID3 中等深度树 (max_depth=12, min_leaf=3)</td><td>85.13%</td><td>433 节点 / 223 叶 / 深度 12</td></tr><tr><td>ID3 未预剪枝树 (max_depth=None, min_leaf=1)</td><td>94.46%</td><td>1021 节点 / 530 叶 / 深度 29</td></tr></tbody></table>
+</section>
+</html>

@@ -1,0 +1,308 @@
+{
+  "notice": "仅用于教学，不构成医疗建议或临床决策依据。",
+  "case": "test-156",
+  "gold": "urti",
+  "evidence": {
+    "E_181": 1,
+    "E_97": 1,
+    "E_201": 0,
+    "E_77": 1,
+    "E_66": 0,
+    "E_94": 0,
+    "E_50": 1,
+    "E_144": 1,
+    "E_161": 0,
+    "E_88": 0,
+    "E_219": 0,
+    "E_214": 0,
+    "E_79": 0,
+    "E_222": 1,
+    "E_41": 1,
+    "age": "18–39",
+    "sex": "男"
+  },
+  "posterior": [
+    [
+      "urti",
+      0.9999999999207608
+    ],
+    [
+      "flu",
+      7.883252324546749e-11
+    ],
+    [
+      "bron",
+      2.990723742016495e-13
+    ],
+    [
+      "pneu",
+      1.0727109875004585e-13
+    ],
+    [
+      "sinu",
+      1.9688567429924275e-16
+    ]
+  ],
+  "normalizer": 0.0010731664484263516,
+  "elimination": [
+    {
+      "variable": "E_123",
+      "input_scopes": [
+        [
+          "Disease",
+          "E_123"
+        ]
+      ],
+      "product_rows": 10,
+      "result_scope": [
+        "Disease"
+      ],
+      "result": [
+        {
+          "values": [
+            "urti"
+          ],
+          "weight": 1.0
+        },
+        {
+          "values": [
+            "bron"
+          ],
+          "weight": 1.0
+        },
+        {
+          "values": [
+            "pneu"
+          ],
+          "weight": 1.0
+        },
+        {
+          "values": [
+            "flu"
+          ],
+          "weight": 1.0
+        },
+        {
+          "values": [
+            "sinu"
+          ],
+          "weight": 1.0
+        }
+      ]
+    }
+  ],
+  "prediction": {
+    "label": "bron",
+    "path": [
+      {
+        "feature": "E_123",
+        "value": null,
+        "fallback": true
+      }
+    ],
+    "counts": {
+      "urti": 800,
+      "flu": 800,
+      "sinu": 800,
+      "bron": 800,
+      "pneu": 800
+    },
+    "n": 4000,
+    "confidence": 0.2,
+    "fallback": true
+  },
+  "tree_size": {
+    "nodes": 17,
+    "leaves": 9,
+    "depth": 4
+  },
+  "rules": [
+    {
+      "conditions": [
+        [
+          "E_123",
+          0
+        ],
+        [
+          "E_88",
+          0
+        ],
+        [
+          "E_97",
+          1
+        ],
+        [
+          "E_94",
+          0
+        ]
+      ],
+      "label": "urti",
+      "n": 729,
+      "confidence": 0.8491083676268861
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          0
+        ],
+        [
+          "E_88",
+          0
+        ],
+        [
+          "E_97",
+          1
+        ],
+        [
+          "E_94",
+          1
+        ]
+      ],
+      "label": "flu",
+      "n": 79,
+      "confidence": 1.0
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          0
+        ],
+        [
+          "E_88",
+          0
+        ],
+        [
+          "E_97",
+          0
+        ],
+        [
+          "E_144",
+          0
+        ]
+      ],
+      "label": "sinu",
+      "n": 1021,
+      "confidence": 0.7835455435847208
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          0
+        ],
+        [
+          "E_88",
+          0
+        ],
+        [
+          "E_97",
+          0
+        ],
+        [
+          "E_144",
+          1
+        ]
+      ],
+      "label": "pneu",
+      "n": 326,
+      "confidence": 0.48773006134969327
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          0
+        ],
+        [
+          "E_88",
+          1
+        ]
+      ],
+      "label": "flu",
+      "n": 619,
+      "confidence": 1.0
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          1
+        ],
+        [
+          "E_144",
+          0
+        ],
+        [
+          "E_94",
+          0
+        ],
+        [
+          "E_161",
+          0
+        ]
+      ],
+      "label": "bron",
+      "n": 651,
+      "confidence": 0.9815668202764977
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          1
+        ],
+        [
+          "E_144",
+          0
+        ],
+        [
+          "E_94",
+          0
+        ],
+        [
+          "E_161",
+          1
+        ]
+      ],
+      "label": "pneu",
+      "n": 31,
+      "confidence": 1.0
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          1
+        ],
+        [
+          "E_144",
+          0
+        ],
+        [
+          "E_94",
+          1
+        ]
+      ],
+      "label": "pneu",
+      "n": 111,
+      "confidence": 1.0
+    },
+    {
+      "conditions": [
+        [
+          "E_123",
+          1
+        ],
+        [
+          "E_144",
+          1
+        ]
+      ],
+      "label": "pneu",
+      "n": 433,
+      "confidence": 1.0
+    }
+  ]
+}

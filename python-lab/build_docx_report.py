@@ -407,8 +407,6 @@ def add_cover_page(doc: Document):
 
     ftr = section.footer.paragraphs[0]
     ftr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    rf_left = ftr.add_run("GitHub: luxiaoyu7548/ddxplus-kr-bayesian-tree-diagnosis    ·    ")
-    set_run_font(rf_left, size=8.5, color=MUTED)
     add_page_number_fields(ftr)
 
     p_top = doc.add_paragraph()
@@ -434,7 +432,7 @@ def add_cover_page(doc: Document):
 
     meta_rows = [
         ("参考教程与交互台", "https://relumeow.top/AIIntroduceCourse/ch4-kr/tutorial.html\nhttps://relumeow.top/AIIntroduceCourse/ch4-kr/playground.html"),
-        ("GitHub 私有仓库", "https://github.com/luxiaoyu7548/ddxplus-kr-bayesian-tree-diagnosis"),
+        ("GitHub 仓库", "https://github.com/luxiaoyu7548/ddxplus-kr-bayesian-tree-diagnosis"),
         ("实验数据集规模", "1) 课程子集 data/ddxplus.js：5 疾病 × 16 特征（4,000 训练 / 1,000 测试）\n2) 完整 DDXPlus：49 疾病 × 208 特征（1,025,602 训练 / 4,836 均衡测试）"),
         ("跨界新病例推导", "full-test-0（胃食管反流病 GERD，49 岁女，主诉咳嗽）\nfull-test-7（自发性气胸，97 岁男，主诉静息胸痛）"),
         ("核心实验指标", "5 疾病子集：BN 97.80% ｜ 预剪枝 ID3 85.80% ｜ 未预剪枝 ID3 96.50%\n49 疾病全集：BN Top-1 99.09% (Top-3 100.00%) ｜ 14 项自动化单测全通过"),

@@ -245,7 +245,7 @@ def clean_inline_math(text: str) -> str:
     return re.sub(r"\$([^$]+)\$", lambda m: latex_to_unicode(m.group(1)), text)
 
 
-def set_run_font(run, font_name="Microsoft YaHei", ascii_font="Calibri", size=10.5, bold=False, italic=False, color=TEXT_DARK):
+def set_run_font(run, font_name="SimSun", ascii_font="Times New Roman", size=12, bold=False, italic=False, color=TEXT_DARK):
     run.font.name = ascii_font
     run._element.rPr.rFonts.set(qn("w:eastAsia"), font_name)
     run._element.rPr.rFonts.set(qn("w:ascii"), ascii_font)
@@ -260,7 +260,7 @@ def set_run_font(run, font_name="Microsoft YaHei", ascii_font="Calibri", size=10
 def add_formatted_runs(
     p,
     text: str,
-    base_size=10.5,
+    base_size=12,
     base_color=TEXT_DARK,
     base_italic=False,
     base_bold=False,
@@ -287,7 +287,7 @@ def add_formatted_runs(
         tok = m.group(0)
         if tok.startswith("`") and tok.endswith("`"):
             r = p.add_run(tok[1:-1])
-            set_run_font(r, font_name="Consolas", ascii_font="Consolas", size=base_size - 0.5, bold=base_bold, color=base_color)
+            set_run_font(r, font_name="Consolas", ascii_font="Consolas", size=max(base_size - 1.0, 8.5), bold=base_bold, color=base_color)
         elif tok.startswith("$") and tok.endswith("$"):
             expr = tok[1:-1].strip()
             if expr == r"\rightarrow":
@@ -414,15 +414,15 @@ def add_cover_page(doc: Document):
     p_top.paragraph_format.space_after = Pt(12)
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r_tag = p_top.add_run("人工智能导论课程实验报告  ·  第 4 章：知识表达与推理")
-    set_run_font(r_tag, size=12, bold=True, color=MUTED)
+    set_run_font(r_tag, font_name="SimHei", ascii_font="SimHei", size=14, bold=False, color=MUTED)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_title.paragraph_format.space_before = Pt(12)
     p_title.paragraph_format.space_after = Pt(14)
-    p_title.paragraph_format.line_spacing = 1.25
+    p_title.paragraph_format.line_spacing = 1.35
     r_title = p_title.add_run("基于贝叶斯网络与 ID3 决策树的\n疾病辅助诊断知识表达系统")
-    set_run_font(r_title, size=24, bold=True, color=BLACK)
+    set_run_font(r_title, font_name="SimHei", ascii_font="SimHei", size=22, bold=True, color=BLACK)
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -483,12 +483,13 @@ def add_heading(doc: Document, level: int, text: str):
     text = clean_inline_math(text).replace("`", "")
     style_name = f"Heading {min(level, 4)}"
     p = doc.add_paragraph(style=style_name)
-    sizes = {1: 18, 2: 14.5, 3: 12, 4: 11}
-    p.paragraph_format.space_before = Pt(16 if level <= 2 else 11)
+    p.paragraph_format.space_before = Pt(14 if level <= 2 else 10)
     p.paragraph_format.space_after = Pt(6 if level <= 2 else 4)
+    p.paragraph_format.line_spacing = 1.5
     p.text = ""
     r = p.add_run(text)
-    set_run_font(r, size=sizes.get(level, 11), bold=True, color=BLACK)
+    # 标题统一使用黑体四号（14 pt）
+    set_run_font(r, font_name="SimHei", ascii_font="SimHei", size=14, bold=True, color=BLACK)
     if level == 2:
         pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="3" w:color="CCCCCC"/></w:pBdr>')
         p._p.get_or_add_pPr().append(pBdr)
@@ -502,10 +503,10 @@ def add_blockquote(doc: Document, lines: list[str], omml_inline=None):
     p.paragraph_format.right_indent = Inches(0.15)
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(8)
-    p.paragraph_format.line_spacing = 1.35
+    p.paragraph_format.line_spacing = 1.5
     pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="12" w:space="8" w:color="888888"/></w:pBdr>')
     p._p.get_or_add_pPr().append(pBdr)
-    add_formatted_runs(p, content, base_size=9.8, base_color=TEXT_DARK, omml_inline=omml_inline)
+    add_formatted_runs(p, content, base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
 
 
 def add_code_block(doc: Document, lines: list[str]):
@@ -536,15 +537,16 @@ def add_math_block(doc: Document, lines: list[str], omml_block=None, left_indent
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.line_spacing = 1.5
     if left_indent_in > 0:
         p.paragraph_format.left_indent = Inches(left_indent_in)
     if omml_block and expr in omml_block:
         elem = copy.deepcopy(omml_block[expr])
-        _style_omml_element(elem, 10.5, BLACK, bold=False)
+        _style_omml_element(elem, 12, BLACK, bold=False)
         p._p.append(elem)
     else:
         r = p.add_run(latex_to_unicode(expr))
-        set_run_font(r, font_name="Cambria Math", ascii_font="Cambria Math", size=10.5, italic=True, color=BLACK)
+        set_run_font(r, font_name="Cambria Math", ascii_font="Cambria Math", size=12, italic=True, color=BLACK)
 
 
 def _display_width(text: str) -> int:
@@ -672,10 +674,13 @@ def convert_markdown_to_docx():
     doc = Document()
 
     normal = doc.styles["Normal"]
-    normal.font.name = "Calibri"
-    normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
-    normal.font.size = Pt(10.5)
+    normal.font.name = "Times New Roman"
+    normal._element.rPr.rFonts.set(qn("w:eastAsia"), "SimSun")
+    normal._element.rPr.rFonts.set(qn("w:ascii"), "Times New Roman")
+    normal._element.rPr.rFonts.set(qn("w:hAnsi"), "Times New Roman")
+    normal.font.size = Pt(12)
     normal.font.color.rgb = TEXT_DARK
+    normal.paragraph_format.line_spacing = 1.5
 
     # 清除内置样式中默认附带的 keepNext / keepLines（避免 Word 在段落左侧显示小黑方块标记）
     for st in doc.styles:
@@ -686,6 +691,14 @@ def convert_markdown_to_docx():
                 if el is not None:
                     pPr.remove(el)
         if st.name.startswith("Heading"):
+            st.font.name = "SimHei"
+            rPr = st._element.get_or_add_rPr()
+            rFonts = rPr.get_or_add_rFonts()
+            rFonts.set(qn("w:eastAsia"), "SimHei")
+            rFonts.set(qn("w:ascii"), "SimHei")
+            rFonts.set(qn("w:hAnsi"), "SimHei")
+            st.font.size = Pt(14)
+            st.font.bold = True
             st.font.color.rgb = BLACK
 
     add_cover_page(doc)
@@ -791,11 +804,11 @@ def convert_markdown_to_docx():
             p.paragraph_format.first_line_indent = Inches(-0.15)
             p.paragraph_format.space_before = Pt(1.5)
             p.paragraph_format.space_after = Pt(2.5 if in_toc else 3.5)
-            p.paragraph_format.line_spacing = 1.32
+            p.paragraph_format.line_spacing = 1.5
             bullet_char = "•  " if level_indent == 0 else "◦  "
             rb = p.add_run(bullet_char)
-            set_run_font(rb, size=10, bold=True, color=TEXT_DARK)
-            add_formatted_runs(p, content, base_size=10 if in_toc else 10.2, base_color=TEXT_DARK, omml_inline=omml_inline)
+            set_run_font(rb, size=12, bold=True, color=TEXT_DARK)
+            add_formatted_runs(p, content, base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue
 
@@ -816,10 +829,10 @@ def convert_markdown_to_docx():
             p.paragraph_format.first_line_indent = Inches(-0.2)
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(4)
-            p.paragraph_format.line_spacing = 1.38
+            p.paragraph_format.line_spacing = 1.5
             rn = p.add_run(num_label + " ")
-            set_run_font(rn, size=10.2, bold=True, color=TEXT_DARK)
-            add_formatted_runs(p, " ".join(parts), base_size=10.2, base_color=TEXT_DARK, omml_inline=omml_inline)
+            set_run_font(rn, size=12, bold=True, color=TEXT_DARK)
+            add_formatted_runs(p, " ".join(parts), base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue
 
@@ -837,8 +850,8 @@ def convert_markdown_to_docx():
             p.paragraph_format.left_indent = Inches(0.28)
         p.paragraph_format.space_before = Pt(2)
         p.paragraph_format.space_after = Pt(6)
-        p.paragraph_format.line_spacing = 1.42
-        add_formatted_runs(p, " ".join(para_parts), base_size=10.5, base_color=TEXT_DARK, omml_inline=omml_inline)
+        p.paragraph_format.line_spacing = 1.5
+        add_formatted_runs(p, " ".join(para_parts), base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
         i += 1
 
     doc.save(DOCX_PATH)

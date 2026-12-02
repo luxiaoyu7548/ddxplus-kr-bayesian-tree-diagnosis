@@ -9,7 +9,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Inches, Pt, RGBColor
@@ -357,35 +357,40 @@ def set_table_borders(table, border_color="DDDDDD"):
     tblPr.append(borders)
 
 
-def add_page_number_fields(run_Container_p):
-    def append_field(field_name):
-        fld_begin = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
-        instr = parse_xml(r'<w:instrText %s xml:space="preserve"> %s </w:instrText>' % (nsdecls("w"), field_name))
-        fld_sep = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
-        fld_end = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
-        r1 = run_Container_p.add_run()
-        set_run_font(r1, size=9, color=MUTED)
-        r1._r.append(fld_begin)
-        r2 = run_Container_p.add_run()
-        set_run_font(r2, size=9, color=MUTED)
-        r2._r.append(instr)
-        r3 = run_Container_p.add_run()
-        set_run_font(r3, size=9, color=MUTED)
-        r3._r.append(fld_sep)
-        r4 = run_Container_p.add_run("1")
-        set_run_font(r4, size=9, color=MUTED)
-        r5 = run_Container_p.add_run()
-        set_run_font(r5, size=9, color=MUTED)
-        r5._r.append(fld_end)
+def add_field(p, instr_text: str, placeholder: str = "1", size=9, bold=False, color=MUTED):
+    """向段落追加 Word 域代码（如 PAGE、NUMPAGES、PAGEREF）。"""
+    fld_begin = parse_xml(r'<w:fldChar %s w:fldCharType="begin"/>' % nsdecls("w"))
+    instr = parse_xml(r'<w:instrText %s xml:space="preserve"> %s </w:instrText>' % (nsdecls("w"), instr_text))
+    fld_sep = parse_xml(r'<w:fldChar %s w:fldCharType="separate"/>' % nsdecls("w"))
+    fld_end = parse_xml(r'<w:fldChar %s w:fldCharType="end"/>' % nsdecls("w"))
+    for node in (fld_begin, instr, fld_sep):
+        r = p.add_run()
+        set_run_font(r, size=size, bold=bold, color=color)
+        r._r.append(node)
+    r_val = p.add_run(placeholder)
+    set_run_font(r_val, size=size, bold=bold, color=color)
+    r_end = p.add_run()
+    set_run_font(r_end, size=size, bold=bold, color=color)
+    r_end._r.append(fld_end)
 
+
+def add_page_number_fields(run_Container_p):
     r_pre = run_Container_p.add_run("第 ")
     set_run_font(r_pre, size=9, color=MUTED)
-    append_field("PAGE")
+    add_field(run_Container_p, "PAGE", placeholder="1", size=9, color=MUTED)
     r_mid = run_Container_p.add_run(" 页 / 共 ")
     set_run_font(r_mid, size=9, color=MUTED)
-    append_field("NUMPAGES")
+    add_field(run_Container_p, "NUMPAGES", placeholder="1", size=9, color=MUTED)
     r_suf = run_Container_p.add_run(" 页")
     set_run_font(r_suf, size=9, color=MUTED)
+
+
+def add_bookmark(p, bm_id: int, bm_name: str):
+    """在段落内包裹书签起止节点，供目录 PAGEREF 精准引用页码。"""
+    bm_start = parse_xml(f'<w:bookmarkStart {nsdecls("w")} w:id="{bm_id}" w:name="{bm_name}"/>')
+    bm_end = parse_xml(f'<w:bookmarkEnd {nsdecls("w")} w:id="{bm_id}"/>')
+    p._p.insert(1 if p._p.pPr is not None else 0, bm_start)
+    p._p.append(bm_end)
 
 
 def add_cover_page(doc: Document):
@@ -479,7 +484,7 @@ def add_cover_page(doc: Document):
     doc.add_page_break()
 
 
-def add_heading(doc: Document, level: int, text: str):
+def add_heading(doc: Document, level: int, text: str, bookmark: tuple[int, str] | None = None):
     text = clean_inline_math(text).replace("`", "")
     style_name = f"Heading {min(level, 4)}"
     p = doc.add_paragraph(style=style_name)
@@ -493,7 +498,76 @@ def add_heading(doc: Document, level: int, text: str):
     if level == 2:
         pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="4" w:space="3" w:color="CCCCCC"/></w:pBdr>')
         p._p.get_or_add_pPr().append(pBdr)
+    if bookmark is not None:
+        add_bookmark(p, bookmark[0], bookmark[1])
     return p
+
+
+def add_toc_entry(doc: Document, level_indent: int, raw_item: str, bm_name: str | None, omml_inline=None):
+    """生成“标题 ............. 页码”版式的目录行（无项目符号，右对齐点状引导线）。"""
+    m_link = re.match(r"^\[([^\]]+)\]\(([^)]+)\)$", raw_item.strip())
+    label = m_link.group(1) if m_link else raw_item.strip()
+    is_chapter = level_indent == 0
+
+    p = doc.add_paragraph()
+    p.paragraph_format.left_indent = Inches(0.0 if is_chapter else 0.28)
+    p.paragraph_format.space_before = Pt(2 if is_chapter else 0.5)
+    p.paragraph_format.space_after = Pt(2.5)
+    p.paragraph_format.line_spacing = 1.5
+    # 版心宽度 = 8.27 in - 2 * 2.3 cm ≈ 6.46 in
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(6.46), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
+    add_formatted_runs(p, label, base_size=12, base_color=TEXT_DARK, base_bold=is_chapter, omml_inline=omml_inline)
+    rt = p.add_run("\t")
+    set_run_font(rt, size=12, bold=is_chapter, color=TEXT_DARK)
+    if bm_name:
+        add_field(p, f"PAGEREF {bm_name} \\h", placeholder="1", size=12, bold=is_chapter, color=TEXT_DARK)
+    else:
+        rp = p.add_run("1")
+        set_run_font(rp, size=12, bold=is_chapter, color=TEXT_DARK)
+
+
+def update_docx_fields_via_word(docx_path: Path):
+    """若本机安装了 Microsoft Word，则自动重分页并刷新全部目录页码与总页数域。"""
+    ps_script = f"""
+$path = '{str(docx_path.resolve()).replace("'", "''")}'
+try {{
+    $word = New-Object -ComObject Word.Application
+    $word.Visible = $false
+    $word.DisplayAlerts = 0
+    $doc = $word.Documents.Open($path)
+    $doc.Repaginate()
+    $null = $doc.Fields.Update()
+    foreach ($sec in $doc.Sections) {{
+        foreach ($ftr in $sec.Footers) {{
+            $null = $ftr.Range.Fields.Update()
+        }}
+    }}
+    $doc.Save()
+    $doc.Close()
+    $word.Quit()
+    Write-Output "WORD_FIELDS_UPDATED"
+}} catch {{
+    Write-Output ("WORD_COM_SKIPPED: " + $_.Exception.Message)
+    if ($word) {{ try {{ $word.Quit() }} catch {{}} }}
+}}
+"""
+    proc = subprocess.run(["powershell", "-NoProfile", "-Command", ps_script], capture_output=True, text=True)
+    for line in proc.stdout.splitlines():
+        if line.strip():
+            print(line.strip())
+
+
+def set_first_line_indent(p, chars: int = 2, pt_val: float = 24.0):
+    """设置标准中文段首缩进（默认首行缩进 2 字符 / 24 pt）。"""
+    p.paragraph_format.first_line_indent = Pt(pt_val)
+    pPr = p._p.get_or_add_pPr()
+    ind = pPr.find(qn("w:ind"))
+    if ind is None:
+        ind = OxmlElement("w:ind")
+        pPr.append(ind)
+    ind.set(qn("w:firstLineChars"), str(chars * 100))
+    ind.set(qn("w:firstLine"), str(int(round(pt_val * 20))))
 
 
 def add_blockquote(doc: Document, lines: list[str], omml_inline=None):
@@ -504,6 +578,7 @@ def add_blockquote(doc: Document, lines: list[str], omml_inline=None):
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.5
+    set_first_line_indent(p)
     pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:left w:val="single" w:sz="12" w:space="8" w:color="888888"/></w:pBdr>')
     p._p.get_or_add_pPr().append(pBdr)
     add_formatted_runs(p, content, base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
@@ -703,6 +778,26 @@ def convert_markdown_to_docx():
 
     add_cover_page(doc)
 
+    # 预扫描所有正文标题并分配唯一书签，供目录页 PAGEREF 引用
+    heading_bookmarks: dict[str, tuple[int, str]] = {}
+    in_code_scan = False
+    bm_counter = 1
+    for line in lines:
+        s = line.strip()
+        if s.startswith("```"):
+            in_code_scan = not in_code_scan
+            continue
+        if in_code_scan:
+            continue
+        mh = re.match(r"^(#{2,4})\s+(.+)$", s)
+        if mh:
+            raw_h = mh.group(2).strip()
+            if raw_h != "目录":
+                norm_h = clean_inline_math(raw_h).replace("`", "").strip()
+                if norm_h not in heading_bookmarks:
+                    heading_bookmarks[norm_h] = (bm_counter, f"_Toc_{bm_counter:02d}")
+                    bm_counter += 1
+
     i = 0
     if lines and lines[0].startswith("# "):
         i += 1
@@ -735,7 +830,8 @@ def convert_markdown_to_docx():
                 add_heading(doc, 2, "目 录")
             else:
                 in_toc = False
-                add_heading(doc, lvl, htext)
+                norm_h = clean_inline_math(htext).replace("`", "").strip()
+                add_heading(doc, lvl, htext, bookmark=heading_bookmarks.get(norm_h))
             i += 1
             continue
 
@@ -798,23 +894,27 @@ def convert_markdown_to_docx():
         if m_ul:
             indent_spaces = len(m_ul.group(1))
             content = m_ul.group(2).strip()
-            p = doc.add_paragraph()
             level_indent = indent_spaces // 2
-            p.paragraph_format.left_indent = Inches(0.25 + level_indent * 0.22)
-            p.paragraph_format.first_line_indent = Inches(-0.15)
-            p.paragraph_format.space_before = Pt(1.5)
-            p.paragraph_format.space_after = Pt(2.5 if in_toc else 3.5)
+            if in_toc:
+                m_link = re.match(r"^\[([^\]]+)\]\(([^)]+)\)$", content)
+                label = m_link.group(1) if m_link else content
+                norm_label = clean_inline_math(label).replace("`", "").strip()
+                bm = heading_bookmarks.get(norm_label)
+                add_toc_entry(doc, level_indent, content, bm[1] if bm else None, omml_inline=omml_inline)
+                i += 1
+                continue
+            # 去掉无序列表圆点符号，统一转为标准首行缩进 2 字符的正文段落
+            p = doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.space_after = Pt(4)
             p.paragraph_format.line_spacing = 1.5
-            bullet_char = "•  " if level_indent == 0 else "◦  "
-            rb = p.add_run(bullet_char)
-            set_run_font(rb, size=12, bold=True, color=TEXT_DARK)
+            set_first_line_indent(p)
             add_formatted_runs(p, content, base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue
 
         m_ol = re.match(r"^(\s*)(\d+\.)\s+(.+)$", line)
         if m_ol:
-            indent_spaces = len(m_ol.group(1))
             num_label = m_ol.group(2)
             parts = [m_ol.group(3).strip()]
             while (
@@ -825,18 +925,16 @@ def convert_markdown_to_docx():
                 i += 1
                 parts.append(lines[i].strip())
             p = doc.add_paragraph()
-            p.paragraph_format.left_indent = Inches(0.28 + (indent_spaces // 2) * 0.2)
-            p.paragraph_format.first_line_indent = Inches(-0.2)
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(4)
             p.paragraph_format.line_spacing = 1.5
+            set_first_line_indent(p)
             rn = p.add_run(num_label + " ")
             set_run_font(rn, size=12, bold=True, color=TEXT_DARK)
             add_formatted_runs(p, " ".join(parts), base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
             i += 1
             continue
 
-        leading_spaces = len(line) - len(line.lstrip(" "))
         para_parts = [stripped]
         while (
             i + 1 < len(lines)
@@ -846,15 +944,16 @@ def convert_markdown_to_docx():
             i += 1
             para_parts.append(lines[i].strip())
         p = doc.add_paragraph()
-        if leading_spaces >= 2:
-            p.paragraph_format.left_indent = Inches(0.28)
         p.paragraph_format.space_before = Pt(2)
         p.paragraph_format.space_after = Pt(6)
         p.paragraph_format.line_spacing = 1.5
+        set_first_line_indent(p)
         add_formatted_runs(p, " ".join(para_parts), base_size=12, base_color=TEXT_DARK, omml_inline=omml_inline)
         i += 1
 
     doc.save(DOCX_PATH)
+    if DOCX_PATH.exists():
+        update_docx_fields_via_word(DOCX_PATH)
     print(f"Saved Word document: {DOCX_PATH} ({DOCX_PATH.stat().st_size / 1024:.1f} KB, "
           f"OMML block={len(omml_block)}, inline={len(omml_inline)})")
 

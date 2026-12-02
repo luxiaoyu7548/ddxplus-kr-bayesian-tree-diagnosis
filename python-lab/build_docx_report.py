@@ -483,7 +483,6 @@ def add_heading(doc: Document, level: int, text: str):
     text = clean_inline_math(text).replace("`", "")
     style_name = f"Heading {min(level, 4)}"
     p = doc.add_paragraph(style=style_name)
-    p.paragraph_format.keep_with_next = True
     sizes = {1: 18, 2: 14.5, 3: 12, 4: 11}
     p.paragraph_format.space_before = Pt(16 if level <= 2 else 11)
     p.paragraph_format.space_after = Pt(6 if level <= 2 else 4)
@@ -516,7 +515,6 @@ def add_code_block(doc: Document, lines: list[str]):
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.18
-    p.paragraph_format.keep_together = True
     pBdr = parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
         f'<w:top w:val="single" w:sz="4" w:space="4" w:color="D4D4D4"/>'
@@ -656,7 +654,6 @@ def add_image_with_caption(doc: Document, img_rel: str, alt: str, caption: str |
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img.paragraph_format.space_before = Pt(8)
     p_img.paragraph_format.space_after = Pt(3)
-    p_img.paragraph_format.keep_with_next = True
     run = p_img.add_run()
     run.add_picture(str(img_path), width=Inches(width_in), height=Inches(height_in))
 
@@ -679,6 +676,17 @@ def convert_markdown_to_docx():
     normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
     normal.font.size = Pt(10.5)
     normal.font.color.rgb = TEXT_DARK
+
+    # 清除内置样式中默认附带的 keepNext / keepLines（避免 Word 在段落左侧显示小黑方块标记）
+    for st in doc.styles:
+        pPr = st._element.find(qn("w:pPr"))
+        if pPr is not None:
+            for tag in ("w:keepNext", "w:keepLines"):
+                el = pPr.find(qn(tag))
+                if el is not None:
+                    pPr.remove(el)
+        if st.name.startswith("Heading"):
+            st.font.color.rgb = BLACK
 
     add_cover_page(doc)
 
